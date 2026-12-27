@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assisi 28–29 Dicembre | Guida, Mappa, 4 Giochi & Live Multiplayer (v8)</title>
+<style>
+  :root {
+    --bg: #f6f2eb;
+    --card: #ffffff;
+    --primary: #5c4033;
+    --accent: #b8860b;
+    --accent-light: #f3e8c8;
+    --sage: #4f6d5a;
+    --sage-light: #e7efe9;
+    --blue: #1f4f75;
+    --blue-light: #e8f2f8;
+    --text: #2c241e;
+    --muted: #6e6259;
+    --border: #e2d9cc;
+    --danger: #a94442;
+    --success: #2e7d32;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.58;
+  }
+
+  .tab-radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  header {
+    background: linear-gradient(135deg, #3e2b22, #5c4033);
+    color: #fff;
+    padding: 20px 16px 14px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    letter-spacing: 0.4px;
+  }
+  header p {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    color: #e8dcc8;
+  }
+
+  nav {
+    display: flex;
+    overflow-x: auto;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 8px;
+    gap: 4px;
+    position: sticky;
+    top: 76px;
+    z-index: 99;
+    -webkit-overflow-scrolling: touch;
+  }
+  nav label {
+    flex: 1 0 auto;
+    background: transparent;
+    padding: 12px 12px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    text-align: center;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #tab-info:checked ~ nav label[for="tab-info"],
+  #tab-percorsi:checked ~ nav label[for="tab-percorsi"],
+  #tab-mappa:checked ~ nav label[for="tab-mappa"],
+  #tab-tappe:checked ~ nav label[for="tab-tappe"],
+  #tab-escape:checked ~ nav label[for="tab-escape"],
+  #tab-escape2:checked ~ nav label[for="tab-escape2"],
+  #tab-sfida:checked ~ nav label[for="tab-sfida"],
+  #tab-sfida2:checked ~ nav label[for="tab-sfida2"],
+  #tab-live:checked ~ nav label[for="tab-live"] {
+    color: var(--primary);
+    border-bottom-color: var(--accent);
+    background: #faf7f2;
+  }
+
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  section.tab-panel { display: none; }
+
+  #tab-info:checked ~ main #panel-info,
+  #tab-percorsi:checked ~ main #panel-percorsi,
+  #tab-mappa:checked ~ main #panel-mappa,
+  #tab-tappe:checked ~ main #panel-tappe,
+  #tab-escape:checked ~ main #panel-escape,
+  #tab-escape2:checked ~ main #panel-escape2,
+  #tab-sfida:checked ~ main #panel-sfida,
+  #tab-sfida2:checked ~ main #panel-sfida2,
+  #tab-live:checked ~ main #panel-live {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+    color: var(--primary);
+  }
+  .card h3 {
+    margin: 12px 0 6px;
+    font-size: 1rem;
+    color: var(--primary);
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-right: 6px;
+    margin-bottom: 4px;
+  }
+  .b-gold { background: var(--accent-light); color: #7a5800; }
+  .b-sage { background: var(--sage-light); color: var(--sage); }
+  .b-brown { background: #ebe3d9; color: var(--primary); }
+  .b-blue { background: #e3eef6; color: #1f4f75; }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .info-box {
+    background: #faf7f2;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+  .info-box strong { color: var(--primary); }
+
+  /* Map buttons & route cards */
+  .map-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1a73e8;
+    color: #fff;
+    text-decoration: none;
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 6px;
+    margin-right: 6px;
+    transition: opacity 0.2s;
+  }
+  .map-btn:hover { opacity: 0.9; }
+  .map-btn.secondary {
+    background: var(--sage);
+  }
+  .map-btn.gold {
+    background: var(--accent);
+  }
+  .map-btn.waze {
+    background: #00b8ff;
+    color: #0b2533;
+  }
+  .map-btn.full {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 0.92rem;
+    margin-top: 10px;
+  }
+  .route-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    background: #faf7f2;
+  }
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-num.blue { background: var(--blue); }
+  .step-num.sage { background: var(--sage); }
+  .step-content { flex: 1; }
+  .step-title { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+  .step-meta { font-size: 0.82rem; color: var(--muted); margin: 2px 0 4px; }
+
+  .svg-map-wrap {
+    background: #f9f6f0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    margin: 10px 0 14px;
+    overflow: hidden;
+  }
+  .svg-map-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  #rain-checkbox {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .rain-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #eef4f7;
+    border: 1px solid #c9dce6;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .rain-pill {
+    position: relative;
+    width: 48px;
+    height: 26px;
+    background-color: #b0c4ce;
+    border-radius: 26px;
+    transition: .3s;
+    flex-shrink: 0;
+  }
+  .rain-pill::before {
+    content: "";
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    border-radius: 50%;
+    transition: .3s;
+  }
+  #rain-checkbox:checked + .rain-toggle .rain-pill { background-color: #2c6e91; }
+  #rain-checkbox:checked + .rain-toggle .rain-pill::before { transform: translateX(22px); }
+  .rain-alt {
+    display: none;
+    background: #eef4f7;
+    border-left: 3px solid #2c6e91;
+    padding: 8px 10px;
+    margin-top: 6px;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.88rem;
+  }
+  #rain-checkbox:checked ~ .card .rain-alt { display: block; }
+
+  .timeline-item {
+    border-left: 3px solid var(--accent);
+    padding-left: 12px;
+    margin: 12px 0;
+  }
+  .timeline-item .time {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+
+  details {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    background: #fff;
+    overflow: hidden;
+  }
+  summary {
+    padding: 13px 15px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #faf7f2;
+    color: var(--primary);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  summary::after { content: "+"; font-size: 1.25rem; color: var(--accent); }
+  details[open] summary::after { content: "−"; }
+  .details-body {
+    padding: 14px 16px;
+    font-size: 0.94rem;
+  }
+  .details-body h4 {
+    margin: 12px 0 4px;
+    font-size: 0.92rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+    border-bottom: 1px solid #f0e6d2;
+    padding-bottom: 2px;
+  }
+  .details-body ul {
+    margin: 6px 0 8px 18px;
+    padding: 0;
+  }
+  .details-body li { margin-bottom: 4px; }
+  .curiosity-box {
+    background: #fdf9ee;
+    border-left: 4px solid var(--accent);
+    padding: 9px 12px;
+    border-radius: 0 8px 8px 0;
+    margin-top: 10px;
+    font-size: 0.9rem;
+  }
+  .prayer-box {
+    background: var(--sage-light);
+    border-left: 4px solid var(--sage);
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+    margin-top: 10px;
+    font-style: italic;
+    font-size: 0.91rem;
+  }
+
+  /* Giochi styles */
+  .progress-bar {
+    background: #e2d9cc;
+    border-radius: 20px;
+    height: 10px;
+    overflow: hidden;
+    margin: 10px 0 14px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .riddle-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+  .riddle-card.solved {
+    border-color: var(--success);
+    background: #f2f9f2;
+  }
+  .riddle-loc {
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .riddle-q {
+    margin: 6px 0;
+    font-weight: 600;
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .input-row input[type="text"] {
+    flex: 1;
+    min-width: 160px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn-gold { background: var(--accent); }
+  .btn-sage { background: var(--sage); }
+  .btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+  }
+  .feedback {
+    margin-top: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .feedback.ok { color: var(--success); }
+  .feedback.err { color: var(--danger); }
+  .css-hint {
+    margin-top: 8px;
+    border: none;
+  }
+  .css-hint summary {
+    display: inline-block;
+    padding: 4px 10px;
+    font-size: 0.82rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #faf7f2;
+    color: var(--muted);
+  }
+  .css-hint summary::after { content: ""; }
+  .css-hint p {
+    margin: 6px 0 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+    background: #faf7f2;
+    padding: 8px 10px;
+    border-radius: 6px;
+  }
+  .scoreboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .player-box {
+    background: #faf7f2;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .player-box input {
+    width: 100%;
+    text-align: center;
+    font-weight: 700;
+    border: none;
+    background: transparent;
+    font-size: 1rem;
+    color: var(--primary);
+    border-bottom: 1px dashed var(--muted);
+    margin-bottom: 6px;
+  }
+  .score-num {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .score-btns {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .challenge-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fff;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .note-js {
+    background: #fff8e6;
+    border: 1px solid #f0d799;
+    color: #705200;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.83rem;
+    margin-top: 8px;
+  }
+  footer {
+    text-align: center;
+    padding: 20px 16px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Assisi · 28 e 29 Dicembre</h1>
+  <p>Casa Madonna della Pace · Guida, Mappa Google Maps/Waze &amp; 4 Giochi Interattivi &amp; Sfida Live</p>
+</header>
+
+<input type="radio" name="tabs" id="tab-info" class="tab-radio" checked>
+<input type="radio" name="tabs" id="tab-percorsi" class="tab-radio">
+<input type="radio" name="tabs" id="tab-mappa" class="tab-radio">
+<input type="radio" name="tabs" id="tab-tappe" class="tab-radio">
+<input type="radio" name="tabs" id="tab-escape" class="tab-radio">
+<input type="radio" name="tabs" id="tab-escape2" class="tab-radio">
+<input type="radio" name="tabs" id="tab-sfida" class="tab-radio">
+<input type="radio" name="tabs" id="tab-sfida2" class="tab-radio">
+<input type="radio" name="tabs" id="tab-live" class="tab-radio">
+
+<nav>
+  <label for="tab-info">Info &amp; Logistica</label>
+  <label for="tab-percorsi">2 Percorsi</label>
+  <label for="tab-mappa">Mappa &amp; Link Maps</label>
+  <label for="tab-tappe">Schede Tappe (8)</label>
+  <label for="tab-escape">Escape A: Codice (6)</label>
+  <label for="tab-escape2">Escape B: Cantico (6)</label>
+  <label for="tab-sfida">Sfida A: Dettagli (9)</label>
+  <label for="tab-sfida2">Sfida B: Duello (9)</label>
+  <label for="tab-live">Stanza Live</label>
+</nav>
+
+<main>
+
+  <!-- TAB 1: INFO -->
+  <section id="panel-info" class="tab-panel">
+    <div class="card">
+      <h2>Benvenuti ad Assisi</h2>
+      <p>Questa guida interattiva è pensata per il vostro soggiorno di coppia dal <strong>28 al 29 dicembre</strong> con base alla <strong>Casa Madonna della Pace</strong> (Via Bernardo da Quintavalle, 16), in posizione centralissima tra la Basilica di San Francesco e Piazza del Comune. Nella nuova scheda <strong>Mappa &amp; Link Maps</strong> trovate la mappa schematica e i collegamenti diretti a <strong>Google Maps</strong> per andare da una tappa all'altra o aprire l'intero percorso con un solo tocco!</p>
+      <div class="info-grid">
+        <div class="info-box">
+          <strong>Arrivo &amp; Pasti</strong><br>
+          Arrivo: 28 dic, ore 10:30–11:00<br>
+          Pranzo: ~15:00 (rientro in struttura)<br>
+          Cena: ~19:00–19:30 (rientro in struttura)
+        </div>
+        <div class="info-box">
+          <strong>Preghiera &amp; Liturgia</strong><br>
+          <span class="badge b-sage">Priorità</span> Vespri del 28 o 29 (es. ore 18:00/18:30 in San Francesco o San Damiano).<br>
+          Santa Messa del 28: opzionale (mattina o sera prima di cena).
+        </div>
+        <div class="info-box">
+          <strong>Ritmo &amp; Accessibilità</strong><br>
+          Percorsi studiati per <strong>evitare le salite più ripide</strong>, con alternativa al coperto attivabile nella scheda <em>2 Percorsi</em> in caso di pioggia.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Parcheggio Gratuito Consigliato</h2>
+      <p>Il centro storico di Assisi è ZTL. Per lasciare l'auto gratuitamente e salire comodamente senza grandi salite:</p>
+      <ul>
+        <li><strong>Parcheggio di Via San Francesco / aree bianche lungo Via Francesca e Via degli Ulivi (zona bassa):</strong> la disponibilità gratuita varia molto sotto le feste, quindi conviene arrivare intorno alle 10:30.</li>
+        <li><strong>Soluzione più comoda in assoluto (a pagamento, senza pensieri):</strong> <em>Parcheggio Mojano</em> o <em>Parcheggio Saba Giovanni Paolo II</em>, collegati alla parte alta con <strong>scale mobili e ascensori coperti</strong> (utilissimo se piove!).</li>
+        <li><strong>Consiglio da guida:</strong> se trovate posto gratuito vicino a Porta Nuova o Santa Maria degli Angeli, il bus linea C collega la stazione alla parte alta ogni 20–30 minuti.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Novità di questa versione (v4)</h2>
+      <ul>
+        <li><strong>Nuova scheda Mappa &amp; Link Maps:</strong> mappa schematica dei due percorsi e pulsanti diretti che aprono Google Maps con le indicazioni passo-passo dalla prima all'ultima tappa.</li>
+        <li><strong>Link rapidi nei 2 Percorsi:</strong> ogni tappa ha il pulsante diretto per aprirla su Google Maps.</li>
+        <li><strong>8 Schede di Approfondimento</strong> complete, inclusa la tappa del <strong>Santuario della Spogliazione (Carlo Acutis)</strong>.</li>
+        <li><strong>Giochi aggiornati:</strong> Gioco 1 (6 enigmi) e Gioco 2 (9 sfide).</li>
+      </ul>
+      <div class="note-js" style="background:#eef4f7;border-color:#c9dce6;color:#1f4f75;">
+        <strong>Funzionamento offline:</strong> Tutto il file (schede, 2 percorsi, modalità pioggia, mappa SVG, 8 schede approfondite, Escape Room e Sfida a 2) funziona <strong>100% offline</strong>, perché non dipende da librerie o immagini esterne. Servono internet/dati solo per aprire <strong>Google Maps</strong> e <strong>Waze</strong>.
+      </div>
+      <div class="note-js">
+        <strong>Nota per smartphone:</strong> Le schede, la mappa, tutti i link a Google Maps, la modalità pioggia, gli indizi e le spunte funzionano <strong>sempre</strong> (anche in anteprima). Per i pulsanti automatici <em>Verifica</em> e <em>+1 / −1</em>, apri il file con <strong>Chrome</strong> o <strong>Safari</strong>.
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PERCORSI -->
+  <section id="panel-percorsi" class="tab-panel">
+    <input type="checkbox" id="rain-checkbox">
+    <label for="rain-checkbox" class="rain-toggle">
+      <div>
+        <strong>Modalità Pioggia / Al Coperto</strong><br>
+        <small style="color:#4a606d">Tocca per mostrare le alternative riparate ad ogni tappa</small>
+      </div>
+      <span class="rain-pill"></span>
+    </label>
+
+    <div class="card">
+      <span class="badge b-gold">Percorso 1 · 28 Dicembre</span>
+      <span class="badge b-brown">A piedi · Dolce</span>
+      <h2>Nel cuore di Francesco, Chiara e Carlo Acutis</h2>
+      <p>Pensato per arrivare alle 10:30/11:00, lasciare l'auto e muoversi solo a piedi con rientro comodo per il pranzo delle 15:00 e la cena delle 19:00/19:30.</p>
+      <a class="map-btn full" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&destination=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&waypoints=Basilica+di+San+Francesco+d'Assisi,+Assisi+PG|Piazza+del+Comune,+Assisi+PG|Chiesa+Nuova,+Assisi+PG|Santuario+della+Spogliazione,+Assisi+PG|Basilica+di+Santa+Chiara,+Assisi+PG&travelmode=walking">Apri l'intero Percorso 1 su Google Maps (A piedi)</a>
+
+      <div class="timeline-item">
+        <div class="time">10:30 – 11:15 · Arrivo e sistemazione</div>
+        Parcheggio e check-in / deposito bagagli a <strong>Casa Madonna della Pace</strong> (Via Bernardo da Quintavalle, 16).
+      </div>
+
+      <div class="timeline-item">
+        <div class="time">11:15 – 12:30 · Basilica di San Francesco (Inferiore e Superiore)</div>
+        Siete a pochi minuti a piedi. Visita alla Tomba del Santo nella cripta e agli affreschi di Giotto, Cimabue e Pietro Lorenzetti.<br>
+        <a class="map-btn secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&destination=Basilica+di+San+Francesco+d'Assisi,+Assisi+PG&travelmode=walking">Indicazioni → San Francesco</a>
+        <div class="rain-alt"><strong>Piano Pioggia:</strong> è quasi tutto al coperto! Perfetto da prolungare con il Chiostro e il Museo del Tesoro della Basilica.</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="time">12:30 – 13:30 · Piazza del Comune &amp; Chiesa Nuova</div>
+        Passeggiata pianeggiante tra le botteghe, sosta al <strong>Tempio di Minerva</strong> e alla <strong>Chiesa Nuova</strong> (casa paterna di Francesco). Qui giocate ai primi enigmi del <em>Gioco 1</em>.<br>
+        <a class="map-btn secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Basilica+di+San+Francesco+d'Assisi,+Assisi+PG&destination=Chiesa+Nuova,+Assisi+PG&waypoints=Piazza+del+Comune,+Assisi+PG&travelmode=walking">Indicazioni → Piazza del Comune &amp; Chiesa Nuova</a>
+        <div class="rain-alt"><strong>Piano Pioggia:</strong> visitate l'interno barocco di Santa Maria sopra Minerva e il Foro Romano sotterraneo.</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="time">13:30 – 14:45 · Santuario della Spogliazione (Carlo Acutis)</div>
+        A 5 minuti a piedi da Piazza del Comune (leggera discesa) si trova la Chiesa di <strong>Santa Maria Maggiore</strong>, dove è custodito il corpo di <strong>Carlo Acutis</strong> e avvenne la spogliazione di San Francesco.<br>
+        <a class="map-btn secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Chiesa+Nuova,+Assisi+PG&destination=Santuario+della+Spogliazione,+Piazza+Vescovado,+Assisi+PG&travelmode=walking">Indicazioni → Carlo Acutis</a>
+        <div class="rain-alt"><strong>Piano Pioggia:</strong> tutto il santuario è al coperto, ideale anche per una sosta silenziosa e calda prima del pranzo.</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="time">15:00 – 16:30 · Pranzo e riposo in Casa Madonna della Pace</div>
+        Pensione completa e pausa rigenerante.
+      </div>
+
+      <div class="timeline-item">
+        <div class="time">16:30 – 17:45 · Basilica di Santa Chiara</div>
+        Passeggiata pianeggiante fino alla piazza panoramica al tramonto. Visita al Crocifisso di San Damiano originale e alla cripta di Santa Chiara.<br>
+        <a class="map-btn secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Santuario+della+Spogliazione,+Piazza+Vescovado,+Assisi+PG&destination=Basilica+di+Santa+Chiara,+Assisi+PG&travelmode=walking">Indicazioni → Santa Chiara</a>
+        <div class="rain-alt"><strong>Piano Pioggia:</strong> dedicate più tempo alla Cappella del Crocifisso e al piccolo museo delle reliquie di Santa Chiara.</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="time">18:00 – 18:45 · Vespri (Momento centrale)</div>
+        Partecipazione ai <strong>Vespri</strong> cantati nella Basilica Inferiore di San Francesco o presso il Santuario di San Damiano (verificare in loco l'orario invernale).
+      </div>
+
+      <div class="timeline-item">
+        <div class="time">19:00 – 19:30 · Cena e serata</div>
+        Rientro in struttura per la cena. Passeggiata digestiva facoltativa per vedere Assisi illuminata di notte.
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge b-gold">Percorso 2 · 29 Dicembre</span>
+      <span class="badge b-sage">In auto · Zero salite ripide</span>
+      <h2>Le Sorgenti della Pace (San Damiano, Porziuncola e San Rufino)</h2>
+      <p>Sfrutta la vostra auto per evitare le salite faticose e visitare i luoghi più intimi fuori dalle mura.</p>
+      <a class="map-btn full gold" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&destination=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&waypoints=Santuario+di+San+Damiano,+Assisi+PG|Basilica+Papale+di+Santa+Maria+degli+Angeli,+Assisi+PG|Cattedrale+di+San+Rufino,+Assisi+PG&travelmode=driving">Apri l'intero Percorso 2 su Google Maps (In auto)</a>
+
+      <div class="timeline-item">
+        <div class="time">09:30 – 10:45 · Santuario di San Damiano (in auto)</div>
+        Il luogo dove Francesco scrisse il <em>Cantico delle Creature</em> e dove Chiara visse con le Clarisse per oltre 40 anni.<br>
+        <a class="map-btn secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&destination=Santuario+di+San+Damiano,+Assisi+PG&travelmode=driving">Indicazioni in auto → San Damiano</a>
+        <div class="rain-alt"><strong>Piano Pioggia:</strong> il chiostro, il refettorio e l'oratorio di Santa Chiara sono tutti al riparo e ricchissimi di atmosfera.</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="time">11:00 – 12:30 · Santa Maria degli Angeli &amp; Porziuncola (in auto)</div>
+        Scendete in pianura (10 minuti d'auto, ampio parcheggio). Dentro la grande Basilica barocca si trova la piccola <strong>Porziuncola</strong>, la Cappella del Transito e il Roseto senza spine.<br>
+        <a class="map-btn secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Santuario+di+San+Damiano,+Assisi+PG&destination=Basilica+Papale+di+Santa+Maria+degli+Angeli,+Assisi+PG&travelmode=driving">Indicazioni in auto → Porziuncola</a>
+        <div class="rain-alt"><strong>Piano Pioggia:</strong> è la meta ideale se piove perché tutto il complesso è al coperto!</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="time">12:45 – 14:30 · Rientro in centro &amp; Cattedrale di San Rufino</div>
+        Parcheggiate l'auto e visitate la <strong>Cattedrale di San Rufino</strong> (dove furono battezzati Francesco e Chiara) per completare il <em>Gioco 2</em> prima del pranzo.<br>
+        <a class="map-btn secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Basilica+Papale+di+Santa+Maria+degli+Angeli,+Assisi+PG&destination=Cattedrale+di+San+Rufino,+Assisi+PG&travelmode=driving">Indicazioni → San Rufino</a>
+      </div>
+
+      <div class="timeline-item">
+        <div class="time">15:00 · Pranzo in Casa Madonna della Pace e saluti</div>
+        Pranzo finale e rientro a casa con il cuore pieno di pace.
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MAPPA & LINK GOOGLE MAPS -->
+  <section id="panel-mappa" class="tab-panel">
+    <div class="card">
+      <h2>Mappa dei Percorsi &amp; Navigazione Google Maps</h2>
+      <p>Qui sotto trovi la mappa schematica di orientamento di Assisi con la posizione relativa delle tappe (in <strong>marrone</strong> il Percorso 1 a piedi del 28 dicembre, in <strong>verde/blu</strong> il Percorso 2 in auto del 29 dicembre). Usa i pulsanti blu per aprire il percorso completo o saltare da una tappa alla successiva direttamente su <strong>Google Maps</strong>.</p>
+
+      <div class="svg-map-wrap">
+        <svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mappa schematica dei percorsi ad Assisi">
+          <rect x="0" y="0" width="600" height="320" rx="10" fill="#f9f5ec"/>
+          <!-- Sfondo collinare stilizzato -->
+          <path d="M0,210 Q150,180 300,195 T600,175 L600,320 L0,320 Z" fill="#efe9dc"/>
+          <text x="16" y="24" font-size="11" fill="#6e6259" font-weight="bold">SCHEMA DI ORIENTAMENTO (Nord in alto · Non in scala)</text>
+
+          <!-- Percorso 1 (A piedi - linea marrone tratteggiata) -->
+          <polyline points="110,130 220,115 310,105 385,115 410,165 485,145" fill="none" stroke="#b8860b" stroke-width="3.5" stroke-dasharray="6,4"/>
+          <!-- Percorso 2 (In auto - linea verde) -->
+          <polyline points="220,115 490,235 160,265 520,85" fill="none" stroke="#4f6d5a" stroke-width="3" stroke-dasharray="3,4"/>
+
+          <!-- Tappa 1: Basilica di San Francesco -->
+          <circle cx="110" cy="130" r="13" fill="#5c4033"/>
+          <text x="110" y="134" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
+          <text x="110" y="158" font-size="10" fill="#2c241e" text-anchor="middle" font-weight="bold">S. Francesco</text>
+
+          <!-- Casa Madonna della Pace (Base) -->
+          <rect x="206" y="101" width="28" height="28" rx="6" fill="#b8860b" stroke="#fff" stroke-width="2"/>
+          <text x="220" y="119" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">⌂</text>
+          <text x="220" y="92" font-size="10" fill="#7a5800" text-anchor="middle" font-weight="bold">Casa Madonna Pace</text>
+
+          <!-- Tappa 2: Piazza del Comune / Minerva -->
+          <circle cx="310" cy="105" r="13" fill="#5c4033"/>
+          <text x="310" y="109" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
+          <text x="310" y="84" font-size="10" fill="#2c241e" text-anchor="middle" font-weight="bold">P.za Comune</text>
+
+          <!-- Tappa 3: Chiesa Nuova -->
+          <circle cx="385" cy="115" r="13" fill="#5c4033"/>
+          <text x="385" y="119" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
+          <text x="385" y="95" font-size="10" fill="#2c241e" text-anchor="middle" font-weight="bold">Chiesa Nuova</text>
+
+          <!-- Tappa 5: Carlo Acutis / Spogliazione -->
+          <circle cx="410" cy="165" r="14" fill="#1f4f75" stroke="#fff" stroke-width="2"/>
+          <text x="410" y="169" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
+          <text x="410" y="191" font-size="10" fill="#1f4f75" text-anchor="middle" font-weight="bold">Carlo Acutis</text>
+
+          <!-- Tappa 4: Santa Chiara -->
+          <circle cx="485" cy="145" r="13" fill="#5c4033"/>
+          <text x="485" y="149" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
+          <text x="485" y="170" font-size="10" fill="#2c241e" text-anchor="middle" font-weight="bold">S. Chiara</text>
+
+          <!-- Tappa 8: San Rufino -->
+          <circle cx="520" cy="85" r="13" fill="#4f6d5a"/>
+          <text x="520" y="89" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">8</text>
+          <text x="520" y="65" font-size="10" fill="#2c241e" text-anchor="middle" font-weight="bold">S. Rufino</text>
+
+          <!-- Tappa 6: San Damiano -->
+          <circle cx="490" cy="235" r="13" fill="#4f6d5a"/>
+          <text x="490" y="239" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
+          <text x="490" y="261" font-size="10" fill="#2c241e" text-anchor="middle" font-weight="bold">S. Damiano (auto)</text>
+
+          <!-- Tappa 7: Porziuncola -->
+          <circle cx="160" cy="265" r="13" fill="#4f6d5a"/>
+          <text x="160" y="269" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
+          <text x="160" y="291" font-size="10" fill="#2c241e" text-anchor="middle" font-weight="bold">Porziuncola (pianura, auto)</text>
+
+          <!-- Legenda -->
+          <line x1="18" y1="305" x2="42" y2="305" stroke="#b8860b" stroke-width="3.5" stroke-dasharray="5,3"/>
+          <text x="48" y="309" font-size="10" fill="#2c241e">28 dic (a piedi)</text>
+          <line x1="145" y1="305" x2="169" y2="305" stroke="#4f6d5a" stroke-width="3" stroke-dasharray="3,3"/>
+          <text x="175" y="309" font-size="10" fill="#2c241e">29 dic (in auto)</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- PERCORSO 1 PASSO-PASSO -->
+    <div class="card">
+      <span class="badge b-gold">Percorso 1 · 28 Dicembre (A piedi)</span>
+      <h2>Collegamenti tappa per tappa su Google Maps</h2>
+      <a class="map-btn full" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&destination=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&waypoints=Basilica+di+San+Francesco+d'Assisi,+Assisi+PG|Piazza+del+Comune,+Assisi+PG|Chiesa+Nuova,+Assisi+PG|Santuario+della+Spogliazione,+Assisi+PG|Basilica+di+Santa+Chiara,+Assisi+PG&travelmode=walking">Apri TUTTO il Percorso 1 su Google Maps (A piedi)</a>
+
+      <div style="margin-top:12px;">
+        <div class="route-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Casa Madonna della Pace → Basilica di San Francesco</div>
+            <div class="step-meta">A piedi · Circa 8–10 minuti in leggera discesa/piano</div>
+            <a class="map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&destination=Basilica+di+San+Francesco+d'Assisi,+Assisi+PG&travelmode=walking">Avvia navigazione Maps →</a>
+          </div>
+        </div>
+
+        <div class="route-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Basilica di San Francesco → Piazza del Comune (Minerva)</div>
+            <div class="step-meta">A piedi · Circa 12–15 minuti lungo Via San Francesco</div>
+            <a class="map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Basilica+di+San+Francesco+d'Assisi,+Assisi+PG&destination=Piazza+del+Comune,+Assisi+PG&travelmode=walking">Avvia navigazione Maps →</a>
+          </div>
+        </div>
+
+        <div class="route-step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">Piazza del Comune → Chiesa Nuova</div>
+            <div class="step-meta">A piedi · Circa 2–3 minuti</div>
+            <a class="map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Piazza+del+Comune,+Assisi+PG&destination=Chiesa+Nuova,+Assisi+PG&travelmode=walking">Avvia navigazione Maps →</a>
+          </div>
+        </div>
+
+        <div class="route-step">
+          <div class="step-num blue">4</div>
+          <div class="step-content">
+            <div class="step-title">Chiesa Nuova → Santuario della Spogliazione (Carlo Acutis)</div>
+            <div class="step-meta">A piedi · Circa 5 minuti (leggera discesa)</div>
+            <a class="map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Chiesa+Nuova,+Assisi+PG&destination=Santuario+della+Spogliazione,+Piazza+Vescovado,+Assisi+PG&travelmode=walking">Avvia navigazione Maps →</a>
+          </div>
+        </div>
+
+        <div class="route-step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <div class="step-title">Santuario della Spogliazione → Basilica di Santa Chiara</div>
+            <div class="step-meta">A piedi · Circa 8–10 minuti</div>
+            <a class="map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Santuario+della+Spogliazione,+Piazza+Vescovado,+Assisi+PG&destination=Basilica+di+Santa+Chiara,+Assisi+PG&travelmode=walking">Avvia navigazione Maps →</a>
+          </div>
+        </div>
+
+        <div class="route-step">
+          <div class="step-num sage">⌂</div>
+          <div class="step-content">
+            <div class="step-title">Basilica di Santa Chiara → Rientro Casa Madonna della Pace</div>
+            <div class="step-meta">A piedi · Circa 10 minuti in piano lungo Corso Mazzini</div>
+            <a class="map-btn secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Basilica+di+Santa+Chiara,+Assisi+PG&destination=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&travelmode=walking">Rientro in struttura →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERCORSO 2 PASSO-PASSO -->
+    <div class="card">
+      <span class="badge b-sage">Percorso 2 · 29 Dicembre (In auto)</span>
+      <h2>Collegamenti tappa per tappa su Google Maps</h2>
+      <a class="map-btn full gold" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&destination=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&waypoints=Santuario+di+San+Damiano,+Assisi+PG|Basilica+Papale+di+Santa+Maria+degli+Angeli,+Assisi+PG|Cattedrale+di+San+Rufino,+Assisi+PG&travelmode=driving">Apri TUTTO il Percorso 2 su Google Maps (In auto)</a>
+      <a class="map-btn full waze" target="_blank" rel="noopener" href="https://waze.com/ul?q=Santuario+di+San+Damiano+Assisi&navigate=yes">Apri Percorso 2 su Waze (prima tappa: San Damiano)</a>
+
+      <div style="margin-top:12px;">
+        <div class="route-step">
+          <div class="step-num sage">6</div>
+          <div class="step-content">
+            <div class="step-title">Casa Madonna della Pace → Santuario di San Damiano</div>
+            <div class="step-meta">In auto · Circa 8–10 minuti</div>
+            <a class="map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&destination=Santuario+di+San+Damiano,+Assisi+PG&travelmode=driving">Avvia navigazione Maps →</a>
+            <a class="map-btn waze" target="_blank" rel="noopener" href="https://waze.com/ul?q=Santuario+di+San+Damiano+Assisi&navigate=yes">Apri in Waze →</a>
+          </div>
+        </div>
+
+        <div class="route-step">
+          <div class="step-num sage">7</div>
+          <div class="step-content">
+            <div class="step-title">Santuario di San Damiano → Santa Maria degli Angeli (Porziuncola)</div>
+            <div class="step-meta">In auto · Circa 10–12 minuti verso la pianura</div>
+            <a class="map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Santuario+di+San+Damiano,+Assisi+PG&destination=Basilica+Papale+di+Santa+Maria+degli+Angeli,+Assisi+PG&travelmode=driving">Avvia navigazione Maps →</a>
+            <a class="map-btn waze" target="_blank" rel="noopener" href="https://waze.com/ul?q=Basilica+Santa+Maria+degli+Angeli+Assisi&navigate=yes">Apri in Waze →</a>
+          </div>
+        </div>
+
+        <div class="route-step">
+          <div class="step-num sage">8</div>
+          <div class="step-content">
+            <div class="step-title">Santa Maria degli Angeli → Cattedrale di San Rufino</div>
+            <div class="step-meta">In auto · Circa 12–15 minuti (fino al parcheggio vicino al centro)</div>
+            <a class="map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Basilica+Papale+di+Santa+Maria+degli+Angeli,+Assisi+PG&destination=Cattedrale+di+San+Rufino,+Assisi+PG&travelmode=driving">Avvia navigazione Maps →</a>
+            <a class="map-btn waze" target="_blank" rel="noopener" href="https://waze.com/ul?q=Cattedrale+di+San+Rufino+Assisi&navigate=yes">Apri in Waze →</a>
+          </div>
+        </div>
+
+        <div class="route-step">
+          <div class="step-num sage">⌂</div>
+          <div class="step-content">
+            <div class="step-title">Cattedrale di San Rufino → Rientro Casa Madonna della Pace</div>
+            <div class="step-meta">A piedi · Circa 7 minuti in leggera discesa</div>
+            <a class="map-btn secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Cattedrale+di+San+Rufino,+Assisi+PG&destination=Casa+Madonna+della+Pace,+Via+Bernardo+da+Quintavalle,+16,+Assisi+PG&travelmode=walking">Rientro in struttura →</a>
+            <a class="map-btn waze" target="_blank" rel="noopener" href="https://waze.com/ul?q=Via+Bernardo+da+Quintavalle+16+Assisi&navigate=yes">Apri in Waze →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SCHEDE TAPPE (8 SCHEDE DETTAGLIATE) -->
+  <section id="panel-tappe" class="tab-panel">
+    <div class="card">
+      <h2>Schede di Approfondimento (8 Tappe)</h2>
+      <p>Ogni scheda include <strong>Contesto Storico</strong>, <strong>Capolavori Artistici</strong>, <strong>Dettagli da non perdere</strong>, <strong>Curiosità</strong> e uno <strong>Spunto di Preghiera</strong>.</p>
+    </div>
+
+    <details open>
+      <summary>1. Basilica di San Francesco (Inferiore e Superiore)</summary>
+      <div class="details-body">
+        <h4>Contesto storico</h4>
+        <p>Voluta da Papa Gregorio IX appena due anni dopo la morte del Santo (nel <strong>1228</strong>, anno della canonizzazione) e costruita da frate Elia su un terreno donato da Simone di Pucciarello chiamato <em>Colle dell'Inferno</em> (poi ribattezzato <em>Colle del Paradiso</em>). È concepita come un grande edificio a due chiese sovrapposte: la <strong>Basilica Inferiore</strong>, bassa e raccolta per simboleggiare la penitenza e il nascondimento, e la <strong>Basilica Superiore</strong>, alta e luminosa per rappresentare la gloria della Risurrezione.</p>
+        <h4>Capolavori artistici e dettagli da cercare</h4>
+        <ul>
+          <li><strong>Basilica Inferiore:</strong> Affreschi di <strong>Giotto</strong> (le quattro Vele con le Allegorie della Povertà, Castità, Obbedienza e Gloria), <strong>Cimabue</strong> (la <em>Maestà</em> con il ritratto più antico e credibile di San Francesco) e <strong>Pietro Lorenzetti</strong> (la <em>Deposizione</em> e la <em>Madonna dei Tramonti</em>).</li>
+          <li><strong>La Cripta e la Tomba del Santo:</strong> Scoperta solo nel 1818 dopo 52 notti di scavi segreti; ai quattro angoli riposano i suoi primi compagni (Leone, Masseo, Rufino e Angelo).</li>
+          <li><strong>Basilica Superiore — Ciclo di Giotto:</strong> 28 riquadri narrativi che rivoluzionarono la pittura occidentale. Cercate la <em>Predica agli uccelli</em> (scena 15), la <em>Rinuncia ai beni</em> (scena 5) e il <em>Presepe di Greccio</em> (scena 13).</li>
+          <li><strong>Il Crocifisso di Cimabue:</strong> Nel transetto sinistro, oggi apparso come un "negativo fotografico" per l'ossidazione del bianco di piombo.</li>
+        </ul>
+        <div class="curiosity-box"><strong>Curiosità:</strong> Il rosone centrale della facciata superiore è diviso in dodici raggi ed è affiancato dai simboli dei quattro Evangelisti: Aquila, Angelo, Leone e Bue.</div>
+        <div class="prayer-box">«Signore, fa’ di me uno strumento della tua pace: dove è odio, fa’ ch’io porti l’amore.» — Fermati 2 minuti davanti alla tomba e affida in silenzio una persona cara.</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>2. Piazza del Comune e Tempio di Minerva</summary>
+      <div class="details-body">
+        <h4>Contesto storico</h4>
+        <p>Cuore civile di Assisi da oltre duemila anni: la piazza sorge esattamente sopra l'antico <strong>Foro Romano</strong> (visitabile nei sotterranei). Nel Medioevo divenne il centro della vita politica comunale con il Palazzo dei Priori e il Palazzo del Capitano del Popolo.</p>
+        <h4>Capolavori artistici e dettagli da cercare</h4>
+        <ul>
+          <li><strong>Tempio di Minerva (I secolo a.C.):</strong> Facciata romana con <strong>sei colonne corinzie</strong> in travertino appoggiate su un alto podio con gradini incassati.</li>
+          <li><strong>Interno barocco (Santa Maria sopra Minerva):</strong> Nel Seicento fu rivestito in stile barocco con stucchi dorati.</li>
+          <li><strong>Torre del Popolo (47 metri):</strong> Alla sua base cercate incisi nella pietra i <strong>modelli di misura medievali</strong> del Comune (piede, canna, tegola e mattone).</li>
+          <li><strong>Fontana dei Tre Leoni:</strong> Del 1762, con leoni che sostengono lo stemma della città.</li>
+        </ul>
+        <div class="curiosity-box"><strong>Curiosità:</strong> Nel 1786 <strong>Goethe</strong> rimase così rapito dal Tempio di Minerva da rifiutarsi di visitare la Basilica di San Francesco per non rovinare l'armonia classica.</div>
+        <div class="prayer-box">Preghiera per la città: chiedi la grazia di portare bellezza, misura e giustizia anche nelle scelte quotidiane.</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>3. Chiesa Nuova (Casa paterna di San Francesco)</summary>
+      <div class="details-body">
+        <h4>Contesto storico</h4>
+        <p>Voluta nel <strong>1615</strong> da re Filippo III di Spagna sopra la casa e la bottega del mercante di stoffe <strong>Pietro di Bernardone</strong>, padre di Francesco.</p>
+        <h4>Capolavori artistici e dettagli da cercare</h4>
+        <ul>
+          <li><strong>Pianta a croce greca:</strong> Spazio quadrato sormontato da una cupola luminosa.</li>
+          <li><strong>La "Prigione" di Francesco:</strong> Minuscola stanza sotto la scala dove il padre lo rinchiuse dopo che Francesco vendette stoffe per riparare San Damiano.</li>
+          <li><strong>Antica bottega e statua esterna:</strong> Sulla piazza una statua in bronzo di <strong>Roberto Joppolo</strong> ritrae Pietro e Madonna Pica nel gesto di lasciare andare il figlio.</li>
+        </ul>
+        <div class="curiosity-box"><strong>Curiosità:</strong> Si chiama "Chiesa Nuova" perché fu l'ultima chiesa costruita sui luoghi francescani storici di Assisi.</div>
+        <div class="prayer-box">Sosta di riflessione: quali aspettative a volte ci impediscono di essere davvero liberi di amare?</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>4. Basilica di Santa Chiara</summary>
+      <div class="details-body">
+        <h4>Contesto storico</h4>
+        <p>Costruita tra il <strong>1257 e il 1265</strong> da Filippo da Campello sul luogo dell'antica chiesetta di San Giorgio.</p>
+        <h4>Capolavori artistici e dettagli da cercare</h4>
+        <ul>
+          <li><strong>Esterno in pietra rosa e bianca del Subasio:</strong> Fasce alternate, rosone a raggi e tre enormi <strong>archi rampanti</strong> sul lato sinistro.</li>
+          <li><strong>Crocifisso originale di San Damiano:</strong> Icona bizantina del 1100 davanti alla quale Francesco sentì la voce: <em>«Va', ripara la mia casa»</em>. <strong>Gesù ha gli occhi aperti</strong>: è vivo, sereno e ritto.</li>
+          <li><strong>Cripta e reliquie:</strong> Corpo della Santa, saio di lana grezza, cilicio e capelli tagliati la Domenica delle Palme del 1212.</li>
+        </ul>
+        <div class="curiosity-box"><strong>Curiosità:</strong> Santa Chiara è <strong>patrona della televisione e delle telecomunicazioni</strong>: la notte di Natale del 1252 vide "in diretta" sulla parete della sua cella la Messa celebrata nella Basilica di San Francesco.</div>
+        <div class="prayer-box">«Guarda, considera, contempla...» (Santa Chiara): resta in silenzio davanti al Crocifisso di San Damiano.</div>
+      </div>
+    </details>
+
+    <details open style="border: 2px solid #2c6e91;">
+      <summary style="background:#e8f2f8; color:#1f4f75;">5. Santuario della Spogliazione · Carlo Acutis (Santa Maria Maggiore)</summary>
+      <div class="details-body">
+        <span class="badge b-blue">Tappa Aggiunta</span>
+        <h4>Contesto storico</h4>
+        <p>Antica cattedrale di Assisi fino al 1036. Nel Vescovado adiacente avvenne la <strong>spogliazione di San Francesco</strong> (1206/1207). Dal <strong>6 aprile 2019</strong> custodisce la tomba di <strong>Carlo Acutis</strong> (1991–2006), il giovane milanese innamorato dell'Eucaristia e dell'informatica che volle riposare ad Assisi.</p>
+        <h4>Capolavori artistici e dettagli da cercare</h4>
+        <ul>
+          <li><strong>La tomba di Carlo Acutis:</strong> Nella navata destra, vestito con i suoi abiti quotidiani: <strong>felpa blu, jeans e scarpe da ginnastica Nike</strong>.</li>
+          <li><strong>Affreschi di Pinturicchio e scuola umbra:</strong> Frammenti quattrocenteschi e cinquecenteschi nelle cappelle e nella controfacciata.</li>
+          <li><strong>Resti della Domus Romana:</strong> Sotto il pavimento è visibile la <em>Domus di Properzio</em> del I secolo a.C.</li>
+        </ul>
+        <div class="curiosity-box"><strong>Frasi celebri:</strong> <em>«Tutti nascono come originali, ma molti muoiono come fotocopie»</em> · L'Eucaristia come <em>«autostrada per il Cielo»</em>.</div>
+        <div class="prayer-box">Ringrazia per la tua originalità e chiedi di usare anche gli strumenti moderni per fare del bene.</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>6. Santuario di San Damiano</summary>
+      <div class="details-body">
+        <h4>Contesto storico</h4>
+        <p>Qui il Crocifisso parlò a Francesco (1205), qui Francesco compose il <strong>Cantico delle Creature</strong> (1225) e qui <strong>Santa Chiara</strong> visse con le Clarisse per 42 anni.</p>
+        <h4>Capolavori artistici e dettagli da cercare</h4>
+        <ul>
+          <li><strong>Chiostro quattrocentesco:</strong> Affreschi di <strong>Eusebio da San Giorgio</strong> (1507).</li>
+          <li><strong>Refettorio delle Clarisse:</strong> Cercate il piccolo <strong>vaso di fiori</strong> al posto in cui sedeva Santa Chiara (ricorda il miracolo della benedizione del pane).</li>
+          <li><strong>Coro ligneo (1504) e Giardinetto pensile:</strong> Dove Francesco cantò le lodi a <em>Frate Sole</em> e <em>Sora Acqua</em>.</li>
+        </ul>
+        <div class="prayer-box">Recitate insieme una strofa del <em>Cantico delle Creature</em> ringraziando per le persone che amate.</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>7. Basilica di Santa Maria degli Angeli &amp; Porziuncola</summary>
+      <div class="details-body">
+        <h4>Contesto storico</h4>
+        <p>Maestosa basilica progettata da <strong>Galeazzo Alessi</strong> che custodisce al suo interno la <strong>Porziuncola</strong> e la <strong>Cappella del Transito</strong> (dove Francesco morì il 3 ottobre 1226).</p>
+        <h4>Capolavori artistici e dettagli da cercare</h4>
+        <ul>
+          <li><strong>La Porziuncola:</strong> Affresco del <em>Perdono d'Assisi</em> di Friedrich Overbeck (1829) e <em>Crocifissione</em> del Perugino sul retro.</li>
+          <li><strong>Cappella del Transito:</strong> Statua di <strong>Andrea della Robbia</strong> e teca con il cordone originale di Francesco.</li>
+          <li><strong>Roseto senza spine:</strong> La varietà <em>Rosa canina assisiensis</em> nasce ancora oggi priva di spine.</li>
+        </ul>
+        <div class="prayer-box">È il luogo del Perdono d'Assisi: offrite un pensiero di pace a qualcuno lontano o a voi stessi.</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>8. Cattedrale di San Rufino</summary>
+      <div class="details-body">
+        <h4>Contesto storico</h4>
+        <p>Duomo attuale di Assisi, iniziato nel <strong>1140</strong> su progetto di Giovanni da Gubbio.</p>
+        <h4>Capolavori artistici e dettagli da cercare</h4>
+        <ul>
+          <li><strong>Facciata romanica a tre rosoni:</strong> Capolavoro del Romanico umbro con leoni, grifoni e tre telamoni.</li>
+          <li><strong>Fonte Battesimale (navata destra):</strong> Dove furono battezzati <strong>San Francesco</strong> (1182) e <strong>Santa Chiara</strong> (1194).</li>
+        </ul>
+        <div class="prayer-box">Rinnovate qui un grazie per la vostra vita e il vostro cammino.</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- TAB 5: GIOCO 1 ESCAPE (6 ENIGMI) -->
+  <section id="panel-escape" class="tab-panel">
+    <div class="card">
+      <span class="badge b-gold">Gioco 1 · Collaborativo</span>
+      <h2>Escape Room Urbana: "Il Codice di Assisi"</h2>
+      <p>Collaborate insieme come una squadra per risolvere i <strong>6 enigmi</strong> lungo il percorso — incluso quello dedicato a <strong>Carlo Acutis</strong> — e sbloccare la parola segreta finale!</p>
+      <div class="progress-bar"><div class="progress-fill" id="escapeProgress"></div></div>
+      <div id="escapeStatus" style="font-size:0.88rem;color:var(--muted);margin-bottom:6px;">Enigmi risolti: 0 / 6</div>
+    </div>
+
+    <div class="riddle-card" id="riddle-1">
+      <div class="riddle-loc">Tappa 1 · Basilica di San Francesco</div>
+      <div class="riddle-q">Quanti sono i colori principali della pietra del Monte Subasio usata nelle facciate di Assisi? (Rispondi con una parola, es. 'rosa', o con il numero)</div>
+      <div class="input-row">
+        <input type="text" id="ans-1" placeholder="Scrivi la risposta...">
+        <button class="btn btn-sage" onclick="checkRiddle(1)">Verifica</button>
+      </div>
+      <details class="css-hint"><summary>Indizio</summary><p>È una pietra chiara con una sfumatura calda... pensa al colore dei petali!</p></details>
+      <details class="css-hint"><summary>Soluzione</summary><p><strong>Bianco e rosa</strong> (2 colori principali).</p></details>
+      <div class="feedback" id="fb-1"></div>
+    </div>
+
+    <div class="riddle-card" id="riddle-2">
+      <div class="riddle-loc">Tappa 2 · Piazza del Comune</div>
+      <div class="riddle-q">Come si chiama la dea romana a cui era dedicato il tempio con le sei colonne corinzie?</div>
+      <div class="input-row">
+        <input type="text" id="ans-2" placeholder="Scrivi la risposta...">
+        <button class="btn btn-sage" onclick="checkRiddle(2)">Verifica</button>
+      </div>
+      <details class="css-hint"><summary>Indizio</summary><p>Dea della saggezza, porta lo stesso nome del tempio in piazza.</p></details>
+      <details class="css-hint"><summary>Soluzione</summary><p><strong>Minerva</strong>.</p></details>
+      <div class="feedback" id="fb-2"></div>
+    </div>
+
+    <div class="riddle-card" id="riddle-3">
+      <div class="riddle-loc">Tappa 3 · Chiesa Nuova</div>
+      <div class="riddle-q">Qual era il mestiere di Pietro di Bernardone, il padre di Francesco?</div>
+      <div class="input-row">
+        <input type="text" id="ans-3" placeholder="Scrivi la risposta...">
+        <button class="btn btn-sage" onclick="checkRiddle(3)">Verifica</button>
+      </div>
+      <details class="css-hint"><summary>Indizio</summary><p>Vendeva stoffe pregiate portate dalla Francia.</p></details>
+      <details class="css-hint"><summary>Soluzione</summary><p><strong>Mercante</strong> (di stoffe/tessuti).</p></details>
+      <div class="feedback" id="fb-3"></div>
+    </div>
+
+    <div class="riddle-card" id="riddle-4">
+      <div class="riddle-loc">Tappa 4 · Basilica di Santa Chiara</div>
+      <div class="riddle-q">Da quale santuario proviene l'originale Crocifisso che parlò a Francesco?</div>
+      <div class="input-row">
+        <input type="text" id="ans-4" placeholder="Scrivi la risposta...">
+        <button class="btn btn-sage" onclick="checkRiddle(4)">Verifica</button>
+      </div>
+      <details class="css-hint"><summary>Indizio</summary><p>È lo stesso luogo che visiterete il 29 dicembre in auto.</p></details>
+      <details class="css-hint"><summary>Soluzione</summary><p><strong>San Damiano</strong>.</p></details>
+      <div class="feedback" id="fb-4"></div>
+    </div>
+
+    <div class="riddle-card" id="riddle-5" style="border-left: 4px solid #2c6e91;">
+      <div class="riddle-loc" style="color:#1f4f75;">Tappa 5 · Santuario della Spogliazione (Carlo Acutis)</div>
+      <div class="riddle-q">Completa la frase celebre di Carlo Acutis: «Tutti nascono come originali, ma molti muoiono come ________».</div>
+      <div class="input-row">
+        <input type="text" id="ans-5" placeholder="Scrivi la parola mancante...">
+        <button class="btn btn-sage" onclick="checkRiddle(5)">Verifica</button>
+      </div>
+      <details class="css-hint"><summary>Indizio</summary><p>È la copia esatta fatta da una macchina da ufficio... al plurale!</p></details>
+      <details class="css-hint"><summary>Soluzione</summary><p><strong>Fotocopie</strong>.</p></details>
+      <div class="feedback" id="fb-5"></div>
+    </div>
+
+    <div class="riddle-card" id="riddle-6">
+      <div class="riddle-loc">Tappa 6 · Santa Maria degli Angeli</div>
+      <div class="riddle-q">Come si chiama la minuscola cappella in pietra custodita dentro la grande basilica?</div>
+      <div class="input-row">
+        <input type="text" id="ans-6" placeholder="Scrivi la risposta...">
+        <button class="btn btn-sage" onclick="checkRiddle(6)">Verifica</button>
+      </div>
+      <details class="css-hint"><summary>Indizio</summary><p>Significa 'piccola porzione'.</p></details>
+      <details class="css-hint"><summary>Soluzione</summary><p><strong>Porziuncola</strong>.</p></details>
+      <div class="feedback" id="fb-6"></div>
+    </div>
+
+    <div class="card" id="escapeVictory" style="display:none; background: var(--sage-light); border-color: var(--sage); text-align:center;">
+      <h2 style="color:var(--sage);">Avete completato Il Codice di Assisi!</h2>
+      <p>Ottimo lavoro di squadra! La parola segreta che unisce Francesco, Chiara e Carlo Acutis è <strong>ORIGINALI</strong> — come il vostro cammino insieme.</p>
+    </div>
+  </section>
+
+  <!-- TAB 5B: GIOCO 2 - ESCAPE B (6 ENIGMI) -->
+  <section id="panel-escape2" class="tab-panel">
+    <div class="card">
+      <span class="badge b-blue">Escape B · Collaborativo</span>
+      <h2>Escape Room Urbana: "Le Tracce del Cantico"</h2>
+      <p>Seconda Escape Room completamente diversa nei contenuti! Esplorate arte, simboli e spiritualità tra <strong>Giotto, Santa Chiara, San Damiano e la Porziuncola</strong> per scoprire la parola finale.</p>
+      <div class="progress-bar"><div class="progress-fill" id="escape2Progress"></div></div>
+      <div id="escape2Status" style="font-size:0.88rem;color:var(--muted);margin-bottom:6px;">Enigmi risolti: 0 / 6</div>
+    </div>
+
+    <div class="riddle-card" id="riddle2-1">
+      <div class="riddle-loc">Tappa 1 · Basilica Superiore di San Francesco</div>
+      <div class="riddle-q">Quanti sono i riquadri narrativi che compongono il celebre ciclo di affreschi di Giotto sulla vita di San Francesco?</div>
+      <div class="input-row">
+        <input type="text" id="ans2-1" placeholder="Scrivi il numero...">
+        <button class="btn btn-sage" onclick="checkRiddle2(1)">Verifica</button>
+      </div>
+      <details class="css-hint"><summary>Indizio</summary><p>È un numero pari tra 25 e 30 (lo stesso numero dei giorni di febbraio negli anni non bisestili).</p></details>
+      <details class="css-hint"><summary>Soluzione</summary><p><strong>28</strong> riquadri.</p></details>
+      <div class="feedback" id="fb2-1"></div>
+    </div>
+
+    <div class="riddle-card" id="riddle2-2">
+      <div class="riddle-loc">Tappa 2 · Piazza del Comune (Torre del Popolo)</div>
+      <div class="riddle-q">Quale celebre scrittore e poeta tedesco visitò Assisi nel 1786 e rimase rapito dal Tempio di Minerva?</div>
+      <div class="input-row">
+        <input type="text" id="ans2-2" placeholder="Scrivi il cognome...">
+        <button class="btn btn-sage" onclick="checkRiddle2(2)">Verifica</button>
+      </div>
+      <details class="css-hint"><summary>Indizio</summary><p>È l'autore del <em>Faust</em> e del <em>Viaggio in Italia</em>.</p></details>
+      <details class="css-hint"><summary>Soluzione</summary><p><strong>Goethe</strong>.</p></details>
+      <div class="feedback" id="fb2-2"></div>
+    </div>
+
+    <div class="riddle-card" id="riddle2-3">
+      <div class="riddle-loc">Tappa 3 · Basilica di Santa Chiara</div>
+      <div class="riddle-q">Di quale mezzo di comunicazione moderno Santa Chiara è stata proclamata patrona?</div>
+      <div class="input-row">
+        <input type="text" id="ans2-3" placeholder="Scrivi la risposta...">
+        <button class="btn btn-sage" onclick="checkRiddle2(3)">Verifica</button>
+      </div>
+      <details class="css-hint"><summary>Indizio</summary><p>La notte di Natale del 1252 "vide" la Messa sulla parete della sua cella come su uno schermo...</p></details>
+      <details class="css-hint"><summary>Soluzione</summary><p><strong>Televisione</strong> (e telecomunicazioni).</p></details>
+      <div class="feedback" id="fb2-3"></div>
+    </div>
+
+    <div class="riddle-card" id="riddle2-4" style="border-left: 4px solid #2c6e91;">
+      <div class="riddle-loc" style="color:#1f4f75;">Tappa 4 · Santuario della Spogliazione (Carlo Acutis)</div>
+      <div class="riddle-q">Quale sacramento Carlo Acutis chiamava «la mia autostrada per il Cielo»?</div>
+      <div class="input-row">
+        <input type="text" id="ans2-4" placeholder="Scrivi la risposta...">
+        <button class="btn btn-sage" onclick="checkRiddle2(4)">Verifica</button>
+      </div>
+      <details class="css-hint"><summary>Indizio</summary><p>È il sacramento dell'altare, al centro della Santa Messa.</p></details>
+      <details class="css-hint"><summary>Soluzione</summary><p><strong>Eucaristia</strong> (o Comunione).</p></details>
+      <div class="feedback" id="fb2-4"></div>
+    </div>
+
+    <div class="riddle-card" id="riddle2-5">
+      <div class="riddle-loc">Tappa 5 · Santuario di San Damiano</div>
+      <div class="riddle-q">Nel <em>Cantico delle Creature</em>, Francesco chiama la Luna e le Stelle con l'aggettivo di parentela «________» (al femminile singolare)?</div>
+      <div class="input-row">
+        <input type="text" id="ans2-5" placeholder="Scrivi la parola...">
+        <button class="btn btn-sage" onclick="checkRiddle2(5)">Verifica</button>
+      </div>
+      <details class="css-hint"><summary>Indizio</summary><p>In italiano antico / umbro è «Sora»... in italiano moderno è...</p></details>
+      <details class="css-hint"><summary>Soluzione</summary><p><strong>Sorella</strong> (o Sora).</p></details>
+      <div class="feedback" id="fb2-5"></div>
+    </div>
+
+    <div class="riddle-card" id="riddle2-6">
+      <div class="riddle-loc">Tappa 6 · Cattedrale di San Rufino</div>
+      <div class="riddle-q">Quale sacramento hanno ricevuto sia Francesco (1182) che Chiara (1194) nella navata destra del Duomo?</div>
+      <div class="input-row">
+        <input type="text" id="ans2-6" placeholder="Scrivi la risposta...">
+        <button class="btn btn-sage" onclick="checkRiddle2(6)">Verifica</button>
+      </div>
+      <details class="css-hint"><summary>Indizio</summary><p>Si riceve al fonte battesimale.</p></details>
+      <details class="css-hint"><summary>Soluzione</summary><p><strong>Battesimo</strong>.</p></details>
+      <div class="feedback" id="fb2-6"></div>
+    </div>
+
+    <div class="card" id="escape2Victory" style="display:none; background: var(--blue-light); border-color: var(--blue); text-align:center;">
+      <h2 style="color:var(--blue);">Avete completato Le Tracce del Cantico!</h2>
+      <p>Bravissimi! La parola segreta di questa seconda Escape Room è <strong>FRATELLANZA</strong> — lo sguardo con cui Francesco abbracciava tutto il creato.</p>
+    </div>
+  </section>
+
+  <!-- TAB 6: GIOCO 2 SFIDA (9 SFIDE) -->
+  <section id="panel-sfida" class="tab-panel">
+    <div class="card">
+      <span class="badge b-brown">Gioco 2 · Sfida a 2</span>
+      <h2>Caccia al Dettaglio: "Chi ha l'occhio del Pellegrino?"</h2>
+      <p>Sfidatevi in modo amichevole! Ogni volta che uno dei due riesce per primo a trovare un dettaglio o completare una mini-prova, si assegna <strong>+1 punto</strong> qui sotto.</p>
+
+      <div class="scoreboard">
+        <div class="player-box">
+          <input type="text" id="p1Name" value="Giocatore 1" aria-label="Nome Giocatore 1">
+          <div class="score-num" id="p1Score">0</div>
+          <div class="score-btns">
+            <button class="btn btn-outline" onclick="changeScore(1,-1)">−</button>
+            <button class="btn btn-gold" onclick="changeScore(1,1)">+1</button>
+          </div>
+        </div>
+        <div class="player-box">
+          <input type="text" id="p2Name" value="Giocatore 2" aria-label="Nome Giocatore 2">
+          <div class="score-num" id="p2Score">0</div>
+          <div class="score-btns">
+            <button class="btn btn-outline" onclick="changeScore(2,-1)">−</button>
+            <button class="btn btn-gold" onclick="changeScore(2,1)">+1</button>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn btn-outline" onclick="resetScores()" style="font-size:0.8rem;">Azzera punteggi</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Lista delle 9 Sfide (spunta man mano!)</h3>
+      <label class="challenge-item"><input type="checkbox" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Sfida 1:</strong> Trova una croce Tau (a forma di T) scolpita su un muro o una porta.</span></label>
+      <label class="challenge-item"><input type="checkbox" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Sfida 2:</strong> Scatta una foto simmetrica del rosone della Basilica di San Francesco, Santa Chiara o San Rufino.</span></label>
+      <label class="challenge-item"><input type="checkbox" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Sfida 3:</strong> Individua le misure medievali incise nella pietra alla base della Torre del Popolo in Piazza del Comune.</span></label>
+      <label class="challenge-item"><input type="checkbox" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Sfida 4:</strong> Trova un vicolo fiorito o decorato per il Natale senza usare la mappa.</span></label>
+      <label class="challenge-item"><input type="checkbox" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Sfida 5 (Carlo Acutis):</strong> Al Santuario della Spogliazione, fotografa all'esterno un dettaglio moderno che ti ricorda il messaggio di Carlo ("essere originali").</span></label>
+      <label class="challenge-item"><input type="checkbox" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Sfida 6 (Carlo Acutis):</strong> Racconta in 15 secondi qual è la tua personale "autostrada per la felicità" ispirandoti a Carlo.</span></label>
+      <label class="challenge-item"><input type="checkbox" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Sfida 7:</strong> A San Damiano, individua il piccolo vaso di fiori nel refettorio delle Clarisse al posto di Santa Chiara.</span></label>
+      <label class="challenge-item"><input type="checkbox" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Sfida 8:</strong> Fai un complimento sincero al tuo compagno di viaggio ispirato al <em>Cantico delle Creature</em>.</span></label>
+      <label class="challenge-item"><input type="checkbox" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Sfida 9:</strong> Trova una bottega artigiana che vende ceramica o legno d'ulivo lavorato a mano.</span></label>
+    </div>
+  </section>
+
+  <!-- TAB 6B: GIOCO 4 - SFIDA B CON CONDIVISIONE (9 SFIDE DIVERSE) -->
+  <section id="panel-sfida2" class="tab-panel">
+    <div class="card">
+      <span class="badge b-gold">Sfida B · Duello tra 2 telefoni</span>
+      <h2>Duello dei Pellegrini: "Chi raccoglie più segni?"</h2>
+      <p>Seconda sfida con <strong>9 prove completamente nuove</strong>! Funziona <strong>100% offline</strong>: ciascuno seleziona il proprio ruolo (<em>Giocatore 1</em> o <em>Giocatore 2</em>), spunta le prove che vince sul proprio telefono e poi può inviare un <strong>codice di sfida su WhatsApp</strong> per confrontare i punteggi senza sbirciare prima!</p>
+
+      <div class="info-grid" style="margin-bottom:12px;">
+        <div class="info-box">
+          <strong>Il tuo profilo su questo telefono:</strong><br>
+          <select id="myRole" style="margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-weight:700;width:100%;">
+            <option value="G1">Giocatore 1</option>
+            <option value="G2">Giocatore 2</option>
+          </select>
+        </div>
+        <div class="info-box">
+          <strong>Confronto via codice (zero server):</strong><br>
+          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+            <button class="btn btn-gold" style="font-size:0.8rem;padding:6px 10px;" onclick="exportDuelCode()">Genera codice</button>
+            <button class="btn btn-outline" style="font-size:0.8rem;padding:6px 10px;" onclick="importDuelCode()">Inserisci codice avversario</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="scoreboard">
+        <div class="player-box">
+          <div style="font-weight:700;color:var(--primary);">Mio punteggio (Sfida B)</div>
+          <div class="score-num" id="duelMyScore">0</div>
+        </div>
+        <div class="player-box">
+          <div style="font-weight:700;color:var(--primary);">Avversario (ultimo codice)</div>
+          <div class="score-num" id="duelOppScore" style="color:var(--blue);">—</div>
+        </div>
+      </div>
+      <div id="duelMsg" style="font-size:0.85rem;color:var(--muted);text-align:center;">Spunta le sfide completate qui sotto, poi genera il tuo codice per sfidare l'altro!</div>
+    </div>
+
+    <div class="card">
+      <h3>Le 9 Nuove Prove della Sfida B</h3>
+      <label class="challenge-item"><input type="checkbox" class="duel-chk" onchange="updateDuelScore()" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Prova 1 (San Francesco):</strong> Scova il simbolo di uno dei 4 Evangelisti (Aquila, Leone, Bue o Angelo) sulla facciata superiore.</span></label>
+      <label class="challenge-item"><input type="checkbox" class="duel-chk" onchange="updateDuelScore()" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Prova 2 (Piazza del Comune):</strong> Scatta una foto creativa in cui si vedono sia le colonne romane sia un dettaglio moderno.</span></label>
+      <label class="challenge-item"><input type="checkbox" class="duel-chk" onchange="updateDuelScore()" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Prova 3 (Chiesa Nuova):</strong> Racconta in 1 frase chi è per te oggi "Pietro di Bernardone" (una paura o un'aspettativa da lasciare andare).</span></label>
+      <label class="challenge-item"><input type="checkbox" class="duel-chk" onchange="updateDuelScore()" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Prova 4 (Santa Chiara):</strong> Trova il punto esatto della piazza panoramica con la vista migliore sulla valle al tramonto e scatta un selfie insieme.</span></label>
+      <label class="challenge-item"><input type="checkbox" class="duel-chk" onchange="updateDuelScore()" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Prova 5 (Carlo Acutis):</strong> Condividi in 20 secondi una cosa bella della tua vita che vorresti usare meglio per fare del bene.</span></label>
+      <label class="challenge-item"><input type="checkbox" class="duel-chk" onchange="updateDuelScore()" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Prova 6 (San Damiano):</strong> Individua il luogo più silenzioso del chiostro o dell'oratorio e regalatevi 60 secondi di silenzio totale.</span></label>
+      <label class="challenge-item"><input type="checkbox" class="duel-chk" onchange="updateDuelScore()" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Prova 7 (Porziuncola):</strong> Trova una rosa o un dettaglio vegetale senza spine (o fotografa il roseto) e dedica un pensiero di pace.</span></label>
+      <label class="challenge-item"><input type="checkbox" class="duel-chk" onchange="updateDuelScore()" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Prova 8 (San Rufino):</strong> Conta i rosoni sulla facciata romanica e fotografa il dettaglio scolpito più curioso che trovi.</span></label>
+      <label class="challenge-item"><input type="checkbox" class="duel-chk" onchange="updateDuelScore()" style="margin-top:4px;transform:scale(1.2);"> <span><strong>Prova 9 (Bonus Natale):</strong> Trova il presepe più originale o nascosto tra le vie e le chiese di Assisi!</span></label>
+    </div>
+  </section>
+
+  <!-- TAB 7: STANZA LIVE MULTIGIOCATORE -->
+  <section id="panel-live" class="tab-panel">
+    <div class="card">
+      <span class="badge b-gold">Live · 2 Dispositivi</span>
+      <span class="badge b-blue">Anti-Spoiler</span>
+      <h2>Stanza Live Multigiocatore (Sfida A &amp; Sfida B)</h2>
+      <p>Questa modalità permette ai due giocatori di entrare in una <strong>stanza condivisa</strong> con ruoli separati (<em>Giocatore 1</em> / <em>Giocatore 2</em>) e punteggio sincronizzato. Le spunte dell'avversario restano <strong>nascoste (anti-spoiler)</strong> finché non cliccate <em>Rivela risultati</em>!</p>
+
+      <div class="info-grid" style="margin-bottom:12px;">
+        <div class="info-box">
+          <strong>Codice Stanza</strong><br>
+          <input type="text" id="liveRoom" value="ASSISI-28" style="margin-top:6px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;width:100%;font-weight:700;">
+        </div>
+        <div class="info-box">
+          <strong>Il tuo ruolo</strong><br>
+          <select id="liveRole" onchange="renderLiveUI()" style="margin-top:6px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;width:100%;font-weight:700;">
+            <option value="G1">Giocatore 1</option>
+            <option value="G2">Giocatore 2</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn btn-gold" onclick="liveConnect()">Entra / Crea Stanza</button>
+        <button class="btn btn-outline" onclick="liveToggleReveal()">Rivela / Nascondi dettagli avversario</button>
+        <button class="btn btn-outline" onclick="liveResetRoom()">Azzera Stanza</button>
+      </div>
+      <div id="liveStatus" style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">Stato: Modalità Demo locale (puoi collegare Firebase qui sotto per sync tra 2 telefoni diversi).</div>
+
+      <div class="scoreboard">
+        <div class="player-box">
+          <div style="font-weight:700;color:var(--primary);">Giocatore 1</div>
+          <div class="score-num" id="liveScoreG1">0</div>
+          <div style="font-size:0.78rem;color:var(--muted);" id="liveDetailG1">0/9 Sfida B</div>
+        </div>
+        <div class="player-box">
+          <div style="font-weight:700;color:var(--primary);">Giocatore 2</div>
+          <div class="score-num" id="liveScoreG2" style="color:var(--blue);">0</div>
+          <div style="font-size:0.78rem;color:var(--muted);" id="liveDetailG2">0/9 Sfida B</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Le tue prove live (Sfida B — si sincronizzano automaticamente)</h3>
+      <p style="font-size:0.86rem;color:var(--muted);margin-top:0;">Quando spunti una prova qui sotto, il tuo punteggio si aggiorna nella stanza condivisa senza mostrare all'altro quali prove specifiche hai già completato (finché non attivate <em>Rivela</em>).</p>
+      <div id="liveChecklist"></div>
+    </div>
+
+    <details>
+      <summary>Collega Firebase Realtime Database (per giocare su 2 telefoni reali in 5 minuti)</summary>
+      <div class="details-body">
+        <ol>
+          <li>Vai su <strong>console.firebase.google.com</strong> e crea un progetto gratuito (es. <em>assisi-sfida</em>).</li>
+          <li>Aggiungi una <strong>Web App</strong> e copia la configurazione JSON (<code>apiKey</code>, <code>databaseURL</code>, <code>projectId</code>...).</li>
+          <li>Attiva <strong>Realtime Database</strong> (in modalità test per il weekend) e incolla qui sotto l'URL del database (es. <code>https://assisi-sfida-default-rtdb.europe-west1.firebasedatabase.app</code>):</li>
+        </ol>
+        <div class="input-row">
+          <input type="text" id="fbDbUrl" placeholder="https://tuo-progetto-default-rtdb.firebasedatabase.app">
+          <button class="btn btn-sage" onclick="saveFirebaseUrl()">Salva URL &amp; Sincronizza</button>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:8px;">Usiamo le chiamate REST standard di Firebase (<code>fetch</code>), quindi non serve installare nulla e la pagina resta leggera e compatibile offline quando non c'è rete!</p>
+      </div>
+    </details>
+  </section>
+
+</main>
+
+<footer>
+  Buon viaggio ad Assisi · 28–29 Dicembre · Pace e Bene
+</footer>
+
+<script>
+  const riddleAnswers = {
+    1: ["rosa", "2", "due", "bianco e rosa", "rosa e bianco"],
+    2: ["minerva"],
+    3: ["mercante", "mercante di stoffe", "mercante di tessuti", "stoffa", "tessuti"],
+    4: ["san damiano", "damiano"],
+    5: ["fotocopie", "fotocopia"],
+    6: ["porziuncola", "la porziuncola"]
+  };
+
+  const solvedSet = new Set();
+
+  function checkRiddle(id) {
+    const val = document.getElementById('ans-' + id).value.trim().toLowerCase();
+    const fb = document.getElementById('fb-' + id);
+    const card = document.getElementById('riddle-' + id);
+    if (riddleAnswers[id].includes(val)) {
+      fb.textContent = "Esatto! Enigma superato insieme.";
+      fb.className = "feedback ok";
+      card.classList.add('solved');
+      solvedSet.add(id);
+      updateEscapeProgress();
+    } else {
+      fb.textContent = "Non proprio, riprovate o aprite l'indizio!";
+      fb.className = "feedback err";
+    }
+  }
+
+  function updateEscapeProgress() {
+    const count = solvedSet.size;
+    document.getElementById('escapeStatus').textContent = `Enigmi risolti: ${count} / 6`;
+    document.getElementById('escapeProgress').style.width = `${(count / 6) * 100}%`;
+    if (count === 6) {
+      document.getElementById('escapeVictory').style.display = 'block';
+    }
+  }
+
+  let scores = { 1: 0, 2: 0 };
+  function changeScore(p, delta) {
+    scores[p] = Math.max(0, scores[p] + delta);
+    document.getElementById('p' + p + 'Score').textContent = scores[p];
+  }
+  function resetScores() {
+    scores = { 1: 0, 2: 0 };
+    document.getElementById('p1Score').textContent = 0;
+    document.getElementById('p2Score').textContent = 0;
+  }
+
+  // ESCAPE B (Le Tracce del Cantico)
+  const riddleAnswers2 = {
+    1: ["28", "ventotto"],
+    2: ["goethe", "johann wolfgang von goethe"],
+    3: ["televisione", "tv", "telecomunicazioni"],
+    4: ["eucaristia", "comunione", "l'eucaristia"],
+    5: ["sorella", "sora"],
+    6: ["battesimo", "il battesimo"]
+  };
+  const solvedSet2 = new Set();
+
+  function checkRiddle2(id) {
+    const val = document.getElementById('ans2-' + id).value.trim().toLowerCase();
+    const fb = document.getElementById('fb2-' + id);
+    const card = document.getElementById('riddle2-' + id);
+    if (riddleAnswers2[id].includes(val)) {
+      fb.textContent = "Esatto! Passo superato insieme.";
+      fb.className = "feedback ok";
+      card.classList.add('solved');
+      solvedSet2.add(id);
+      const count = solvedSet2.size;
+      document.getElementById('escape2Status').textContent = `Enigmi risolti: ${count} / 6`;
+      document.getElementById('escape2Progress').style.width = `${(count / 6) * 100}%`;
+      if (count === 6) {
+        document.getElementById('escape2Victory').style.display = 'block';
+      }
+    } else {
+      fb.textContent = "Non proprio, riprovate o aprite l'indizio!";
+      fb.className = "feedback err";
+    }
+  }
+
+  // SFIDA B (Duello con codice offline condivisibile)
+  function updateDuelScore() {
+    const checked = document.querySelectorAll('.duel-chk:checked').length;
+    document.getElementById('duelMyScore').textContent = checked;
+  }
+
+  function exportDuelCode() {
+    const role = document.getElementById('myRole').value;
+    const chks = Array.from(document.querySelectorAll('.duel-chk')).map(c => c.checked ? '1' : '0').join('');
+    const score = document.querySelectorAll('.duel-chk:checked').length;
+    const code = `ASSISI-${role}-${score}-${chks}`;
+    const msg = `Ecco il mio codice per la Sfida B ad Assisi: ${code}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).catch(() => {});
+    }
+    prompt("Copia e invia questo codice su WhatsApp all'avversario:", code);
+    document.getElementById('duelMsg').textContent = `Codice generato (${code})! Incollalo su WhatsApp.`;
+  }
+
+  function importDuelCode() {
+    const raw = prompt("Incolla il codice ricevuto dall'avversario (es. ASSISI-G2-5-101100110):");
+    if (!raw) return;
+    const parts = raw.trim().toUpperCase().split('-');
+    if (parts.length !== 4 || parts[0] !== 'ASSISI') {
+      alert("Codice non valido. Controlla di aver copiato l'intero testo ASSISI-...");
+      return;
+    }
+    const oppRole = parts[1];
+    const oppScore = parseInt(parts[2], 10);
+    const myScore = document.querySelectorAll('.duel-chk:checked').length;
+    document.getElementById('duelOppScore').textContent = isNaN(oppScore) ? '—' : oppScore;
+    let verdict = "Pareggio perfetto!";
+    if (myScore > oppScore) verdict = "Sei in vantaggio!";
+    else if (myScore < oppScore) verdict = `${oppRole} è in vantaggio!`;
+    document.getElementById('duelMsg').textContent = `Confronto aggiornato con ${oppRole} (${oppScore} pt): ${verdict}`;
+  }
+
+  // --- STANZA LIVE MULTIGIOCATORE (REST Firebase + fallback localStorage/BroadcastChannel) ---
+  const liveTasks = [
+    "Prova 1 (S. Francesco): Simbolo di uno dei 4 Evangelisti",
+    "Prova 2 (P.za Comune): Foto colonne romane + dettaglio moderno",
+    "Prova 3 (Chiesa Nuova): 1 frase su una paura da lasciare andare",
+    "Prova 4 (S. Chiara): Selfie panoramico al tramonto",
+    "Prova 5 (Carlo Acutis): Cosa bella da usare per fare del bene",
+    "Prova 6 (S. Damiano): 60 secondi di silenzio totale",
+    "Prova 7 (Porziuncola): Rosa/dettaglio senza spine e pensiero di pace",
+    "Prova 8 (S. Rufino): Conta i rosoni e fotografa un dettaglio scolpito",
+    "Prova 9 (Bonus Natale): Presepe più originale o nascosto"
+  ];
+  let liveReveal = false;
+  let liveChannel = null; try { liveChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('assisi_live') : null; } catch (e) {}
+  let liveState = { G1: Array(9).fill(false), G2: Array(9).fill(false) };
+  let livePollTimer = null;
+
+  function getFbUrl() {
+    try { return (localStorage.getItem('assisi_fb_url') || '').replace(/\/$/, ''); } catch (e) { return ''; }
+  }
+  function saveFirebaseUrl() {
+    const u = document.getElementById('fbDbUrl').value.trim().replace(/\/$/, '');
+    if (!u) { localStorage.removeItem('assisi_fb_url'); }
+    else { localStorage.setItem('assisi_fb_url', u); }
+    liveConnect();
+  }
+  function liveRoomKey() {
+    return (document.getElementById('liveRoom').value.trim().toUpperCase() || 'ASSISI-28').replace(/[^A-Z0-9_-]/g, '');
+  }
+  function renderLiveUI() {
+    const role = document.getElementById('liveRole').value;
+    const opp = role === 'G1' ? 'G2' : 'G1';
+    const g1 = liveState.G1 || Array(9).fill(false);
+    const g2 = liveState.G2 || Array(9).fill(false);
+    const s1 = g1.filter(Boolean).length;
+    const s2 = g2.filter(Boolean).length;
+    document.getElementById('liveScoreG1').textContent = s1;
+    document.getElementById('liveScoreG2').textContent = s2;
+    document.getElementById('liveDetailG1').textContent = liveReveal || role === 'G1' ? `${s1}/9 completate` : `${s1}/9 (dettagli nascosti)`;
+    document.getElementById('liveDetailG2').textContent = liveReveal || role === 'G2' ? `${s2}/9 completate` : `${s2}/9 (dettagli nascosti)`;
+
+    const wrap = document.getElementById('liveChecklist');
+    wrap.innerHTML = liveTasks.map((t, i) => {
+      const mine = (liveState[role] || [])[i];
+      const oppDone = (liveState[opp] || [])[i];
+      const badge = liveReveal ? (oppDone ? ' <span class="badge b-blue">Avv. ✓</span>' : ' <span class="badge b-brown">Avv. —</span>') : '';
+      return `<label class="challenge-item"><input type="checkbox" ${mine ? 'checked' : ''} onchange="liveToggleTask(${i}, this.checked)" style="margin-top:4px;transform:scale(1.2);"> <span>${t}${badge}</span></label>`;
+    }).join('');
+  }
+  async function livePush() {
+    const room = liveRoomKey();
+    try { localStorage.setItem('assisi_live_' + room, JSON.stringify(liveState)); } catch (e) {}
+    if (liveChannel) liveChannel.postMessage({ room, state: liveState });
+    const fb = getFbUrl();
+    if (fb) {
+      try {
+        await fetch(`${fb}/rooms/${room}.json`, { method: 'PUT', body: JSON.stringify(liveState), headers: {'Content-Type':'application/json'} });
+      } catch(e) {}
+    }
+  }
+  async function livePull() {
+    const room = liveRoomKey();
+    const fb = getFbUrl();
+    if (fb) {
+      try {
+        const res = await fetch(`${fb}/rooms/${room}.json`);
+        const data = await res.json();
+        if (data && data.G1 && data.G2) { liveState = data; renderLiveUI(); }
+        document.getElementById('liveStatus').textContent = `Stato: Sincronizzato LIVE con Firebase (Stanza ${room})`;
+        return;
+      } catch(e) {
+        document.getElementById('liveStatus').textContent = `Stato: Offline/errore rete — uso cache locale (Stanza ${room})`;
+      }
+    } else {
+      let raw = null; try { raw = localStorage.getItem('assisi_live_' + room); } catch (e) {}
+      if (raw) { try { liveState = JSON.parse(raw); } catch(e) {} }
+      document.getElementById('liveStatus').textContent = `Stato: Demo locale attiva (Stanza ${room}). Inserisci l'URL Firebase qui sotto per sync tra 2 telefoni.`;
+    }
+    renderLiveUI();
+  }
+  function liveConnect() {
+    const savedUrl = getFbUrl();
+    if (savedUrl && document.getElementById('fbDbUrl')) document.getElementById('fbDbUrl').value = savedUrl;
+    livePull();
+    if (livePollTimer) clearInterval(livePollTimer);
+    livePollTimer = setInterval(livePull, 4000);
+  }
+  function liveToggleTask(idx, checked) {
+    const role = document.getElementById('liveRole').value;
+    if (!liveState[role]) liveState[role] = Array(9).fill(false);
+    liveState[role][idx] = checked;
+    renderLiveUI();
+    livePush();
+  }
+  function liveToggleReveal() {
+    liveReveal = !liveReveal;
+    renderLiveUI();
+    const st = document.getElementById('liveStatus');
+    if (st) st.textContent = liveReveal ? 'Dettagli avversario: VISIBILI' : 'Dettagli avversario: NASCOSTI (anti-spoiler)';
+  }
+  function liveResetRoom() {
+    liveState = { G1: Array(9).fill(false), G2: Array(9).fill(false) };
+    renderLiveUI();
+    livePush();
+    const st = document.getElementById('liveStatus');
+    if (st) st.textContent = 'Stanza azzerata! Tutti i punteggi riportati a 0.';
+  }
+  if (liveChannel) {
+    liveChannel.onmessage = (ev) => {
+      if (ev.data && ev.data.room === liveRoomKey()) {
+        liveState = ev.data.state;
+        renderLiveUI();
+      }
+    };
+  }
+  // Esegui subito il render iniziale (non solo su DOMContentLoaded)
+  try {
+    const u = getFbUrl();
+    if (u && document.getElementById('fbDbUrl')) document.getElementById('fbDbUrl').value = u;
+  } catch (e) {}
+  try { renderLiveUI(); } catch (e) {}
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      const u = getFbUrl();
+      if (u && document.getElementById('fbDbUrl')) document.getElementById('fbDbUrl').value = u;
+      renderLiveUI();
+    } catch (e) {}
+  });
+</script>
+</body>
+</html>
